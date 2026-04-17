@@ -93,7 +93,7 @@ export default function Home() {
               <Sparkles className="w-6 h-6 text-secondary" />
               أماكن مميزة
             </h2>
-            <p className="text-muted-foreground">أفضل العقارات تقييماً في اسمرات نست</p>
+            <p className="text-muted-foreground">أفضل العقارات تقييماً في Asmarat Nest</p>
           </div>
           <Link href="/search" className="text-primary flex items-center gap-1 hover:underline text-sm font-medium">
             عرض الكل

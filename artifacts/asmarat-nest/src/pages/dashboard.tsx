@@ -17,7 +17,7 @@ export default function DashboardPage() {
       <div className="flex justify-between items-end">
         <div>
           <h1 className="text-3xl font-bold mb-2 text-gradient">لوحة التحكم</h1>
-          <p className="text-muted-foreground">نظرة عامة على نشاطك في اسمرات نست</p>
+          <p className="text-muted-foreground">نظرة عامة على نشاطك في Asmarat Nest</p>
         </div>
         <div className="hidden md:flex gap-2">
           <span className="px-3 py-1 rounded-full bg-secondary/20 text-secondary border border-secondary/30 font-medium text-sm">

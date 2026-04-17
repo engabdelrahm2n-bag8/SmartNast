@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 const quotes = [
   {
     id: 1,
-    text: "اسمرات نست غيرت طريقتي في البحث عن سكن. وجدت استوديو رائع في التجمع الخامس في أقل من يومين، وتجربة الدفع كانت سلسة جداً.",
+    text: "Asmarat Nest غيرت طريقتي في البحث عن سكن. وجدت استوديو رائع في التجمع الخامس في أقل من يومين، وتجربة الدفع كانت سلسة جداً.",
     author: "أحمد محمود",
     role: "مستأجر",
     rating: 5,
@@ -48,7 +48,7 @@ export default function CommunityPage() {
         <div className="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/30 to-secondary/30 items-center justify-center mb-6 border border-white/10 shadow-[0_0_40px_rgba(139,92,246,0.3)]">
           <MessageSquareHeart className="w-8 h-8 text-white" />
         </div>
-        <h1 className="text-4xl md:text-5xl font-extrabold mb-4 text-gradient">مجتمع اسمرات نست</h1>
+        <h1 className="text-4xl md:text-5xl font-extrabold mb-4 text-gradient">مجتمع Asmarat Nest</h1>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
           نفخر بثقة الآلاف من المستخدمين في مصر. استكشف تجاربهم وقصص نجاحهم مع منصتنا.
         </p>

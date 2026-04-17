@@ -2,7 +2,7 @@ import React from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Home, Search, PlusCircle, User, MessageSquare, LogOut, Settings, HelpCircle, Users, Activity, Sparkles, LayoutDashboard } from "lucide-react";
+import { Home, Search, PlusCircle, User, MessageSquare, LogOut, HelpCircle, Users, Activity, Sparkles, LayoutDashboard, Building2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -25,8 +25,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Vertical Sidebar */}
       <aside className="hidden md:flex flex-col w-20 glass-panel border-r-0 border-l border-white/10 sticky top-0 h-screen z-40 items-center py-6 gap-8">
-        <Link href="/" className="w-12 h-12 flex items-center justify-center rounded-full bg-gradient-premium text-white font-bold text-xl shadow-[0_0_20px_rgba(59,130,246,0.5)]">
-          <Sparkles className="w-6 h-6" />
+        <Link href="/" className="w-12 h-12 flex items-center justify-center rounded-xl bg-gradient-premium text-white font-bold shadow-[0_0_20px_rgba(59,130,246,0.5)] hover:scale-105 transition-transform" title="Asmarat Nest">
+          <Building2 className="w-6 h-6" />
         </Link>
         <div className="flex flex-col gap-6 w-full items-center">
           <NavItem href="/" icon={<Home />} isActive={location === "/"} />
@@ -57,9 +57,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Navbar */}
       <nav className="md:hidden glass-panel border-b border-white/10 sticky top-0 z-50 px-4 py-3 flex justify-between items-center">
-        <Link href="/" className="flex items-center gap-2 text-gradient font-bold text-xl">
-          <Sparkles className="w-5 h-5 text-primary" />
-          <span>اسمرات نست</span>
+        <Link href="/" className="flex items-center gap-2 font-bold text-xl">
+          <div className="w-8 h-8 rounded-lg bg-gradient-premium flex items-center justify-center shadow-[0_0_14px_rgba(59,130,246,0.5)] shrink-0">
+            <Building2 className="w-4 h-4 text-white" />
+          </div>
+          <span className="gradient-text">Asmarat Nest</span>
         </Link>
         <div className="flex items-center gap-4">
           {isAuthenticated ? (
@@ -79,7 +81,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col min-w-0 pb-20 md:pb-0 relative z-10">
         {/* Sticky Desktop Topbar (Optional, can be used for contextual actions or global search) */}
         <header className="hidden md:flex sticky top-0 z-30 h-16 items-center px-8 justify-between backdrop-blur-md bg-background/50 border-b border-white/5">
-          <h1 className="text-2xl font-bold text-gradient tracking-tight">اسمرات نست</h1>
+          <Link href="/" className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-premium flex items-center justify-center shadow-[0_0_18px_rgba(59,130,246,0.45)] shrink-0">
+              <Building2 className="w-5 h-5 text-white" />
+            </div>
+            <h1 className="text-2xl font-bold gradient-text tracking-tight">Asmarat Nest</h1>
+          </Link>
           <div className="flex items-center gap-4">
             {isAuthenticated ? (
               <div className="flex items-center gap-3">

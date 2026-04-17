@@ -52,7 +52,7 @@ export default function RegisterPage() {
             <Sparkles className="w-8 h-8" />
           </div>
           <h1 className="text-3xl font-extrabold mb-2">حساب جديد</h1>
-          <p className="text-muted-foreground">انضم إلى مجتمع اسمرات نست</p>
+          <p className="text-muted-foreground">انضم إلى مجتمع Asmarat Nest</p>
         </div>
 
         <div className="glass-panel p-8 rounded-3xl border border-white/10 shadow-2xl relative overflow-hidden">
