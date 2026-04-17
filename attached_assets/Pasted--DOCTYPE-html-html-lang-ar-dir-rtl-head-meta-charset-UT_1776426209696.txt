@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اسمرات نست | سكن ذكي — Dark Glass UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- تصميم مبني على نمط Design Tokens (مثل Figma): للمطابقة البكسل أرسل رابط Share من Figma -->
+  <style>
+    :root {
+      --bg-deep: #0b0f19;
+      --bg-panel: #111827;
+      --bg-muted: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --cyan: #06b6d4;
+      --line: rgba(148, 163, 184, 0.18);
+      --glass: rgba(17, 24, 39, 0.55);
+      --radius-sm: 10px;
+      --radius: 16px;
+      --radius-lg: 22px;
+      --nav-h: 64px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --elev-1: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+      --elev-2: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --elev-glow: 0 0 80px rgba(59, 130, 246, 0.08);
+      --shadow: var(--elev-2);
+      --font: "Cairo", system-ui, "Segoe UI", sans-serif;
+      --fw-normal: 400;
+      --fw-semibold: 600;
+      --fw-bold: 700;
+      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::selection {
+      background: rgba(59, 130, 246, 0.35);
+      color: var(--text);
+    }
+    body {
+      font-family: var(--font);
+      font-weight: var(--fw-normal);
+      -webkit-font-smoothing: antialiased;
+      color: var(--text);
+      min-height: 100vh;
+      background: var(--bg-deep);
+      overflow-x: hidden;
+      letter-spacing: 0.01em;
+    }
+
+    /* خلفية حية + حبة ضوئية خفيفة (تكسير Figma film grain) */
+    .bg-live {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .bg-noise {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      opacity: 0.04;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .bg-gradient-anim {
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        125deg,
+        var(--bg-deep) 0%,
+        #0f172a 20%,
+        #1e1b4b 40%,
+        #172554 55%,
+        #312e81 70%,
+        var(--bg-deep) 100%
+      );
+      background-size: 400% 400%;
+      animation: gradShift 18s ease infinite;
+      filter: blur(0px);
+    }
+    @keyframes gradShift {
+      0%, 100% { background-position: 0% 40%; transform: rotate(0deg) scale(1); }
+      50% { background-position: 100% 60%; transform: rotate(2deg) scale(1.03); }
+    }
+    .glow {
+      position: absolute;
+      width: 60vmax;
+      height: 60vmax;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      animation: floatBlob 22s ease-in-out infinite;
+    }
+    .glow.a {
+      top: -15%;
+      right: -10%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.55), transparent 55%);
+    }
+    .glow.b {
+      bottom: -20%;
+      left: -15%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.5), transparent 55%);
+      animation-delay: -8s;
+    }
+    .glow.c {
+      top: 40%;
+      left: 30%;
+      width: 40vmax;
+      height: 40vmax;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.35), transparent 60%);
+      animation-delay: -4s;
+    }
+    @keyframes floatBlob {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-4%, 3%); }
+    }
+    .shape {
+      position: absolute;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.02);
+      animation: drift 28s linear infinite;
+    }
+    .shape.s1 { width: 120px; height: 120px; top: 15%; left: 8%; rotate: 12deg; }
+    .shape.s2 { width: 80px; height: 200px; bottom: 20%; right: 12%; animation-duration: 34s; }
+    @keyframes drift {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.4; }
+      50% { transform: translateY(-24px) rotate(6deg); opacity: 0.7; }
+      100% { transform: translateY(0) rotate(0deg); opacity: 0.4; }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 120px;
+    }
+
+    /* Navbar — Glass + حد أعلى متوهج */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--nav-h);
+      background: rgba(11, 15, 25, 0.78);
+      backdrop-filter: blur(16px) saturate(1.35);
+      -webkit-backdrop-filter: blur(16px) saturate(1.35);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), var(--elev-glow);
+    }
+    .navbar::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.35), rgba(139, 92, 246, 0.3), transparent);
+      opacity: 0.9;
+    }
+    .navbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: 0 var(--space-4);
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(110deg, var(--cyan), var(--blue) 40%, var(--purple));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 24px rgba(59, 130, 246, 0.25));
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-link {
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2) var(--space-3);
+      font-size: 13px;
+      font-weight: var(--fw-semibold);
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition), color var(--transition);
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--text);
+      border-color: rgba(59, 130, 246, 0.45);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(139, 92, 246, 0.14));
+      box-shadow: var(--elev-1);
+    }
+    .nav-link:active { transform: scale(0.97); }
+    .nav-link:focus-visible {
+      outline: 2px solid rgba(59, 130, 246, 0.7);
+      outline-offset: 2px;
+    }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 14px;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px;
+      width: 100%;
+      flex: 1;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: calc(var(--nav-h) + 12px);
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      transition: 0.2s;
+    }
+    .icon-btn:hover, .icon-btn.active {
+      background: linear-gradient(145deg, rgba(59, 130, 246, 0.35), rgba(139, 92, 246, 0.3));
+      border-color: rgba(59, 130, 246, 0.5);
+      transform: scale(1.05);
+    }
+
+    .main-panel {
+      position: relative;
+      z-index: 1;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(165deg, rgba(17, 24, 39, 0.82) 0%, rgba(15, 23, 42, 0.55) 100%);
+      backdrop-filter: blur(18px) saturate(1.2);
+      -webkit-backdrop-filter: blur(18px) saturate(1.2);
+      box-shadow: var(--shadow), var(--elev-1), var(--elev-glow);
+      padding: var(--space-6);
+      min-height: 60vh;
+    }
+
+    .hint {
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .screen { display: none; animation: in 0.22s ease; }
+    .screen.active { display: block; }
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: var(--fw-bold);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: var(--space-2);
+      opacity: 0.95;
+    }
+    h1 {
+      font-size: clamp(1.45rem, 3.2vw, 2rem);
+      font-weight: var(--fw-bold);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-3);
+    }
+    h2 { font-size: 1.22rem; font-weight: var(--fw-bold); margin-bottom: var(--space-3); letter-spacing: -0.01em; }
+    h3 { font-size: 1.02rem; font-weight: var(--fw-semibold); margin-bottom: var(--space-2); }
+    p, .muted { color: var(--muted); font-size: 14px; line-height: 1.78; }
+
+    .card {
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(31, 41, 55, 0.55);
+      padding: 14px;
+    }
+    .grid-12 {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .g-4 { grid-column: span 4; }
+    .g-6 { grid-column: span 6; }
+    .g-8 { grid-column: span 8; }
+    .g-12 { grid-column: span 12; }
+
+    .search-hero {
+      display: grid;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      background:
+        linear-gradient(145deg, rgba(59, 130, 246, 0.14) 0%, rgba(139, 92, 246, 0.08) 50%, rgba(6, 182, 212, 0.06) 100%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .search-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 900px) {
+      .search-row { grid-template-columns: 1fr; }
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; flex-wrap: wrap; justify-content: center; position: static; }
+    }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(59, 130, 246, 0.55);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-family: var(--font);
+      font-weight: var(--fw-bold);
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(100deg, var(--blue) 0%, var(--purple) 55%, rgba(139, 92, 246, 0.95) 100%);
+      background-size: 200% 100%;
+      box-shadow: 0 10px 32px rgba(59, 130, 246, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform var(--transition), filter var(--transition), background-position 0.4s ease;
+    }
+    .btn:hover {
+      filter: brightness(1.08);
+      background-position: 100% 0;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .btn.ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+    .btn.ghost:hover { background: rgba(255, 255, 255, 0.1); filter: none; background-position: 0; }
+    .btn.cyan {
+      background: linear-gradient(100deg, var(--cyan), var(--blue));
+      box-shadow: 0 10px 32px rgba(6, 182, 212, 0.22);
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .chip.good { border-color: rgba(34, 197, 94, 0.4); color: #86efac; }
+    .chip.warn { border-color: rgba(234, 179, 8, 0.45); color: #fde68a; }
+    .chip.bad { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+
+    .property-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+    .prop-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.85) 100%);
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+    .prop-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, transparent 45%, rgba(11, 15, 25, 0.65) 100%);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .prop-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(59, 130, 246, 0.45);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(59, 130, 246, 0.12);
+    }
+    .prop-card:hover::after { opacity: 1; }
+    .prop-card img {
+      width: 100%;
+      height: 158px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .prop-card:hover img { transform: scale(1.05); }
+    .prop-body { padding: var(--space-3) var(--space-4) var(--space-4); position: relative; z-index: 1; }
+    .stars { color: #fbbf24; font-size: 13px; letter-spacing: 2px; }
+
+    .map-wrap {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      height: 260px;
+      background: var(--bg-muted);
+    }
+    .map-wrap iframe { width: 100%; height: 100%; border: 0; filter: saturate(1.05); }
+
+    .split-2 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 768px) { .split-2 { grid-template-columns: 1fr; } .g-4, .g-6, .g-8 { grid-column: span 12; } }
+
+    .result-box { margin-top: 10px; padding: 12px; border-radius: 10px; border: 1px dashed rgba(148, 163, 184, 0.35); display: none; }
+    .result-box.show { display: block; }
+
+    .footer {
+      margin-top: auto;
+      padding: 20px 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(12px);
+    }
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer strong { color: var(--text); display: block; margin-bottom: 6px; }
+
+    .chat-widget {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      width: min(320px, calc(100vw - 32px));
+      z-index: 40;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .chat-head {
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+    }
+    .chat-log { max-height: 140px; overflow: auto; padding: 10px; display: grid; gap: 6px; font-size: 12px; }
+    .chat-log .m { padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.06); }
+    .chat-log .m.me { background: rgba(59, 130, 246, 0.2); }
+    .chat-input { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
+    .chat-input input { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="bg-live" aria-hidden="true">
+    <div class="bg-gradient-anim"></div>
+    <div class="glow a"></div>
+    <div class="glow b"></div>
+    <div class="glow c"></div>
+    <div class="shape s1"></div>
+    <div class="shape s2"></div>
+    <div class="bg-noise" aria-hidden="true"></div>
+  </div>
+
+  <div class="app">
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="logo">اسمرات نست</div>
+        <nav class="nav-links" id="navLinks"></nav>
+        <div class="nav-actions">
+          <span class="chip" id="navAuthState">زائر</span>
+          <button type="button" class="btn ghost" id="btnLogout" style="display:none;font-size:12px;padding:8px 12px;">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" id="sidebar"></aside>
+      <div class="main-panel">
+        <div class="hint" id="menuHint">اختر شاشة من الأعلى أو أيقونة من الجنب — التصميم: Dark Mode + Glass + Gradient حي.</div>
+
+        <!-- الصفحة الرئيسية -->
+        <section class="screen active" data-screen="home">
+          <span class="eyebrow">Smart Housing · UI System</span>
+          <h1>ابحث عن شقة أو غرفة أو فيلا — بواجهة عصرية</h1>
+          <p class="muted">شريط بحث ذكي، توصيات، وتقييمات — مع خريطة وتأكيد حجز أونلاين.</p>
+          <div class="search-hero" style="margin-top:14px;">
+            <div class="search-row">
+              <div>
+                <label for="hq">موقع أو كلمة</label>
+                <input id="hq" type="search" placeholder="مدينة، حي، عنوان..." autocomplete="off" />
+                <div id="suggestBox" style="margin-top:6px;font-size:12px;color:var(--cyan);min-height:1em;"></div>
+              </div>
+              <div>
+                <label for="hmax">أقصى سعر / ليلة</label>
+                <input id="hmax" type="number" placeholder="5000" />
+              </div>
+              <div>
+                <label for="hdate">تاريخ البدء</label>
+                <input id="hdate" type="date" />
+              </div>
+              <div>
+                <button type="button" class="btn" id="btnHomeSearch">بحث</button>
+              </div>
+            </div>
+          </div>
+          <h2 style="margin-top:20px;">مقتر لك (أعلى تقييم)</h2>
+          <div class="property-grid" id="homeSuggested"></div>
+        </section>
+
+        <!-- نتائج البحث -->
+        <section class="screen" data-screen="search">
+          <h2>نتائج البحث</h2>
+          <div class="grid-12" style="margin-top:10px;">
+            <div class="card g-12" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+              <div><label>مدينة</label><input id="fqCity" placeholder="مثال: القاهرة" /></div>
+              <div><label>من سعر</label><input id="fqMin" type="number" placeholder="0" /></div>
+              <div><label>إلى سعر</label><input id="fqMax" type="number" placeholder="8000" /></div>
+              <div><label>غرف</label><select id="fqRooms"><option value="">الكل</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+              <div><label>أقل تقييم</label><select id="fqRate"><option value="">الكل</option><option value="3">3+</option><option value="4">4+</option><option value="4.5">4.5+</option></select></div>
+              <div><label>ترتيب</label><select id="fqSort"><option value="rating">الأفضل تقييماً</option><option value="price_asc">السعر ↑</option><option value="price_desc">السعر ↓</option></select></div>
+              <div style="display:flex;align-items:flex-end;"><button type="button" class="btn cyan" id="btnFilterApply">تطبيق الفلاتر</button></div>
+            </div>
+          </div>
+          <div class="property-grid" id="searchResults" style="margin-top:14px;"></div>
+        </section>
+
+        <!-- تفاصيل السكن -->
+        <section class="screen" data-screen="details">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+            <h2 id="detTitle">تفاصيل العقار</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn ghost" id="btnFav">♡ مفضلة</button>
+              <button type="button" class="btn" id="btnBookScreen">📅 احجز</button>
+            </div>
+          </div>
+          <div class="grid-12" style="margin-top:12px;">
+            <div class="g-8 card">
+              <img id="detImg" src="" alt="" style="width:100%;height:220px;object-fit:cover;border-radius:10px;border:1px solid var(--line);" />
+              <p id="detDesc" class="muted" style="margin-top:10px;"></p>
+              <p style="margin-top:8px;"><span class="chip" id="detPrice"></span> <span class="chip" id="detRooms"></span> <span class="stars" id="detStars"></span></p>
+            </div>
+            <div class="g-4 card">
+              <h3>تواصل مع المالك</h3>
+              <div class="chat-log" id="ownerChat" style="max-height:180px;background:rgba(0,0,0,0.2);border-radius:10px;"></div>
+              <div class="chat-input" style="border:none;padding:8px 0;">
+                <input id="ownerMsgInput" placeholder="اكتب رسالة..." />
+                <button type="button" class="btn" style="padding:8px 12px;" id="btnSendOwner">إرسال</button>
+              </div>
+            </div>
+            <div class="g-6 card">
+              <h3>الخريطة</h3>
+              <p class="muted" style="font-size:12px;margin-bottom:8px;">خرائط Google (embed بدون مفتاح API — للإنتاج ضع مفتاحك في embed الرسمي).</p>
+              <div class="map-wrap" id="mapWrap"></div>
+            </div>
+            <div class="g-6 card">
+              <h3>تقييم وتعليقات</h3>
+              <div id="revList" class="muted" style="font-size:13px;margin-bottom:10px;"></div>
+              <div id="reviewFormWrap">
+                <label>تقييمك (1-5)</label>
+                <select id="revRating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+                <label style="margin-top:8px;">تعليق</label>
+                <textarea id="revText" rows="3" placeholder="اكتب تجربتك..."></textarea>
+                <button type="button" class="btn" style="margin-top:8px;" id="btnSubmitReview">إرسال التقييم</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="login">
+          <h2>تسجيل الدخول</h2>
+          <form id="loginForm" class="card" style="max-width:440px;margin-top:10px;">
+            <label>البريد</label><input id="loginEmail" type="email" required />
+            <label>كلمة المرور</label><input id="loginPassword" type="password" required />
+            <div style="margin-top:10px;display:flex;gap:8px;">
+              <button type="submit" class="btn">دخول</button>
+              <button type="button" class="btn ghost" data-go="register">إنشاء حساب</button>
+            </div>
+          </form>
+          <div class="result-box" id="loginMsg"></div>
+        </section>
+
+        <section class="screen" data-screen="register">
+          <h2>إنشاء حساب</h2>
+          <form id="registerForm" class="card" style="margin-top:10px;">
+            <div class="split-2">
+              <div><label>الاسم</label><input id="name" required /></div>
+              <div><label>الهاتف</label><input id="phone" required /></div>
+              <div><label>البريد</label><input id="email" type="email" required /></div>
+              <div><label>كلمة المرور</label><input id="password" type="password" required /></div>
+              <div><label>الدور</label><select id="role"><option value="student">طالب</option><option value="tenant">مستأجر</option><option value="owner">مالك</option></select></div>
+            </div>
+            <button type="submit" class="btn" style="margin-top:12px;">تسجيل</button>
+          </form>
+          <div class="result-box" id="registerMsg"></div>
+        </section>
+
+        <section class="screen" data-screen="profile">
+          <h2>حساب المستخدم — لوحة</h2>
+          <div class="grid-12" style="margin-top:12px;">
+            <div class="card g-6">
+              <h3>البيانات</h3>
+              <p>الاسم: <strong id="profileName">-</strong></p>
+              <p>الباقة: <strong id="profilePlan">-</strong></p>
+            </div>
+            <div class="card g-6">
+              <h3>حجوزاتي</h3>
+              <div id="bookingsList" class="muted" style="font-size:13px;"></div>
+            </div>
+            <div class="card g-12">
+              <h3>المفضلة</h3>
+              <div class="property-grid" id="favoritesGrid"></div>
+            </div>
+            <div class="card g-12">
+              <h3>اختبار الاسمرات السابق</h3>
+              <ul id="historyList" style="list-style:none;font-size:13px;color:var(--muted);"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="add">
+          <h2>إضافة سكن (للمالك)</h2>
+          <form id="addForm" class="card" style="margin-top:10px;">
+            <div class="split-2">
+              <div><label>عنوان العرض</label><input id="addTitle" required /></div>
+              <div><label>المدينة</label><input id="addCity" required /></div>
+              <div class="g-12" style="grid-column:span 2;"><label>الوصف</label><textarea id="addDesc" rows="3" required></textarea></div>
+              <div><label>العنوان التفصيلي</label><input id="addAddr" /></div>
+              <div><label>سعر الليلة</label><input id="addPrice" type="number" required /></div>
+              <div><label>عدد الغرف</label><input id="addRooms" type="number" required /></div>
+              <div><label>رابط صورة</label><input id="addImg" placeholder="https://..." /></div>
+              <div><label>خط العرض lat</label><input id="addLat" placeholder="30.04" /></div>
+              <div><label>خط الطول lng</label><input id="addLng" placeholder="31.23" /></div>
+            </div>
+            <button type="submit" class="btn" style="margin-top:12px;">نشر العقار</button>
+          </form>
+          <div class="result-box" id="addMsg"></div>
+        </section>
+
+        <section class="screen" data-screen="booking">
+          <h2>حجز أونلاين</h2>
+          <p class="muted">يُحسب السعر تلقائياً حسب عدد الليالي.</p>
+          <div class="card" style="max-width:480px;margin-top:12px;">
+            <p id="bkPropTitle" style="margin-bottom:8px;font-weight:700;"></p>
+            <label>من</label><input id="bkStart" type="date" />
+            <label style="margin-top:8px;">إلى</label><input id="bkEnd" type="date" />
+            <p id="bkCalc" class="muted" style="margin-top:10px;"></p>
+            <button type="button" class="btn cyan" id="bkConfirm">تأكيد الحجز</button>
+          </div>
+          <div class="result-box" id="bkMsg"></div>
+        </section>
+
+        <section class="screen" data-screen="quiz">
+          <h2>اختبار تحديد نوع السكن</h2>
+          <form id="smartForm" class="card" style="margin-top:10px;">
+            <div class="split-2">
+              <div><label>الهدف</label><select id="purpose" required><option value="study">دراسة</option><option value="work">عمل</option><option value="balanced">متوازن</option></select></div>
+              <div><label>ميزانية شهرية</label><input id="budget" type="number" required /></div>
+              <div><label>زمن الانتقال</label><select id="distance"><option value="15">15</option><option value="30">30</option><option value="45">45</option><option value="60">60+</option></select></div>
+              <div><label>خصوصية</label><select id="privacy"><option value="private">عالية</option><option value="shared">مشاركة</option><option value="mixed">مرن</option></select></div>
+              <div><label>نمط</label><select id="lifestyle"><option value="quiet">هادئ</option><option value="social">اجتماعي</option><option value="focus">تركيز</option></select></div>
+            </div>
+            <button type="submit" class="btn" style="margin-top:10px;">تحليل</button>
+          </form>
+          <div class="result-box" id="quizResult"></div>
+        </section>
+
+        <section class="screen" data-screen="payment">
+          <h2>الدفع / الباقة</h2>
+          <form id="paymentForm" class="card" style="max-width:480px;margin-top:10px;">
+            <label>اسم البطاقة</label><input id="cardName" required />
+            <label>الرقم</label><input id="cardNumber" required />
+            <div class="split-2">
+              <div><label>انتهاء</label><input id="expiry" required /></div>
+              <div><label>CVV</label><input id="cvv" required /></div>
+            </div>
+            <label>الباقة</label>
+            <select id="plan"><option value="basic">Basic</option><option value="pro">Pro</option><option value="plus">Plus</option></select>
+            <button type="submit" class="btn" style="margin-top:10px;">حفظ</button>
+          </form>
+          <div class="result-box" id="paymentMsg"></div>
+        </section>
+
+        <section class="screen" data-screen="dashboard">
+          <h2>لوحة — تنبيهات ورسائل</h2>
+          <div class="grid-12" style="margin-top:12px;">
+            <div class="card g-6"><h3>إشعارات</h3><ul style="color:var(--muted);font-size:13px;line-height:1.8;"><li>عروض جديدة تطابق بحثك.</li><li>تم تسجيل تقييم على عقار متابع.</li></ul></div>
+            <div class="card g-6"><h3>رسائل</h3><ul style="color:var(--muted);font-size:13px;line-height:1.8;"><li>مالك: موعد المعاينة غداً 5م.</li><li>الدعم: تذكرة #102 مغلقة.</li></ul></div>
+            <div class="card g-12"><h3>آخر تحليل</h3><ul id="historyListDash" style="list-style:none;font-size:13px;color:var(--muted);"></ul></div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="community">
+          <h2>المجتمع</h2>
+          <div class="split-2" style="margin-top:10px;">
+            <div class="card"><p class="quote" style="border-right:4px solid var(--cyan);padding:10px;border-radius:8px;">«السكن الجيد نصف الاستقرار.»</p></div>
+            <div class="card"><p class="quote" style="border-right:4px solid var(--purple);padding:10px;border-radius:8px;">«اختر جيرانك قبل جدرانك.»</p></div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="support">
+          <h2>الدعم</h2>
+          <form id="supportForm" class="card" style="max-width:500px;margin-top:10px;">
+            <label>الموضوع</label><input id="subject" required />
+            <label>الرسالة</label><textarea id="message" rows="4" required></textarea>
+            <button type="submit" class="btn" style="margin-top:10px;">إرسال</button>
+          </form>
+          <div class="result-box" id="supportMsg"></div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div><strong>اسمرات نست</strong>منصة سكن ذكية — بحث، تفاصيل، حجز، وتواصل.</div>
+        <div><strong>تواصل</strong>دعم 24/7 (واجهة تجريبية)</div>
+        <div><strong>قانوني</strong>الشروط والخصوصية — نموذج عرض.</div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="chat-widget">
+    <div class="chat-head">مساعد اسمرات</div>
+    <div class="chat-log" id="botLog"><div class="m">اسألني عن الميزانية أو المدينة.</div></div>
+    <div class="chat-input">
+      <input id="botIn" placeholder="رسالة..." />
+      <button type="button" class="btn" style="padding:8px 10px;font-size:12px;" id="botSend">↵</button>
+    </div>
+  </div>
+
+  <script>
+    const NAV = [
+      { id: "home", label: "الرئيسية" },
+      { id: "search", label: "البحث" },
+      { id: "details", label: "التفاصيل", hide: true },
+      { id: "add", label: "إضافة سكن" },
+      { id: "booking", label: "الحجز", hide: true },
+      { id: "login", label: "دخول" },
+      { id: "register", label: "حساب" },
+      { id: "profile", label: "البروفايل" },
+      { id: "quiz", label: "الاختبار" },
+      { id: "payment", label: "الدفع" },
+      { id: "dashboard", label: "لوحة" },
+      { id: "community", label: "المجتمع" },
+      { id: "support", label: "الدعم" }
+    ];
+
+    const SIDEBAR = [
+      { id: "home", icon: "🏠", t: "الرئيسية" },
+      { id: "search", icon: "🔎", t: "بحث" },
+      { id: "profile", icon: "👤", t: "بروفايل" },
+      { id: "add", icon: "➕", t: "إضافة" },
+      { id: "quiz", icon: "🧠", t: "اختبار" },
+      { id: "payment", icon: "💳", t: "دفع" },
+      { id: "dashboard", icon: "📊", t: "لوحة" },
+      { id: "community", icon: "🤝", t: "مجتمع" },
+      { id: "support", icon: "🛟", t: "دعم" }
+    ];
+
+    const appState = {
+      token: localStorage.getItem("smartnast_token") || "",
+      currentPropertyId: null,
+      favorites: []
+    };
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => document.querySelectorAll(s);
+
+    function showScreen(id) {
+      const hint = $("#menuHint");
+      if (hint) hint.style.display = "none";
+      $$(".screen").forEach((el) => el.classList.toggle("active", el.dataset.screen === id));
+      $$(".nav-link").forEach((b) => b.classList.toggle("active", b.dataset.go === id));
+      $$(".icon-btn").forEach((b) => b.classList.toggle("active", b.dataset.go === id));
+      $$(".nav-link[data-hidden]").forEach((l) => {
+        if (l.dataset.go === "details" || l.dataset.go === "booking") l.style.display = (id === l.dataset.go) ? "inline-block" : "none";
+      });
+    }
+
+    function setMsg(id, text, kind = "good") {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("show");
+      el.innerHTML = `<span class="chip ${kind}">${text}</span>`;
+    }
+
+    function setToken(t) {
+      appState.token = t;
+      if (t) localStorage.setItem("smartnast_token", t);
+      else localStorage.removeItem("smartnast_token");
+      updateAuthUi();
+    }
+
+    function updateAuthUi() {
+      $("#navAuthState").textContent = appState.token ? "مسجل" : "زائر";
+      $("#btnLogout").style.display = appState.token ? "inline-block" : "none";
+    }
+
+    async function api(path, opt = {}) {
+      const h = { "Content-Type": "application/json", ...(opt.headers || {}) };
+      if (appState.token) h.Authorization = "Bearer " + appState.token;
+      const res = await fetch(path, { ...opt, headers: h });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "خطأ");
+      return data;
+    }
+
+    function renderStars(n) {
+      const r = Math.round(Number(n) * 2) / 2;
+      let s = "";
+      for (let i = 1; i <= 5; i++) s += i <= r ? "★" : "☆";
+      return s + " " + Number(n).toFixed(1);
+    }
+
+    function cardHtml(p) {
+      return `
+        <article class="prop-card" data-id="${p.id}">
+          <img src="${p.image_url || "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600"}" alt="" loading="lazy" />
+          <div class="prop-body">
+            <strong>${p.title}</strong>
+            <p class="muted" style="margin-top:4px;font-size:12px;">${p.city} · ${p.rooms} غرف</p>
+            <p style="margin-top:6px;"><span class="chip">${p.price_per_night} ج/ليلة</span> <span class="stars">${renderStars(p.rating_avg)}</span></p>
+          </div>
+        </article>`;
+    }
+
+    async function loadSuggested() {
+      const { properties } = await api("/api/properties?sort=rating");
+      $("#homeSuggested").innerHTML = (properties || []).slice(0, 4).map(cardHtml).join("") || "<p class='muted'>لا عروض.</p>";
+    }
+
+    async function runSearch(extra = {}) {
+      const p = new URLSearchParams();
+      if (extra.q) p.set("q", extra.q);
+      if (extra.city) p.set("city", extra.city);
+      if (extra.minPrice) p.set("minPrice", extra.minPrice);
+      if (extra.maxPrice) p.set("maxPrice", extra.maxPrice);
+      if (extra.rooms) p.set("rooms", extra.rooms);
+      if (extra.minRating) p.set("minRating", extra.minRating);
+      if (extra.sort) p.set("sort", extra.sort);
+      const { properties } = await api("/api/properties?" + p.toString());
+      $("#searchResults").innerHTML = (properties || []).map(cardHtml).join("") || "<p class='muted'>لا نتائج.</p>";
+    }
+
+    async function openDetails(id) {
+      appState.currentPropertyId = id;
+      const { property, owner, reviews } = await api("/api/properties/" + id);
+      $("#detTitle").textContent = property.title;
+      $("#detDesc").textContent = property.description;
+      $("#detImg").src = property.image_url || "";
+      $("#detPrice").textContent = property.price_per_night + " ج/ليلة";
+      $("#detRooms").textContent = property.rooms + " غرف";
+      $("#detStars").textContent = renderStars(property.rating_avg);
+      $("#mapWrap").innerHTML = `<iframe title="map" loading="lazy" src="https://maps.google.com/maps?q=${property.lat},${property.lng}&hl=ar&z=14&output=embed"></iframe>`;
+      $("#revList").innerHTML = (reviews || []).length
+        ? reviews.map((r) => `<div style="margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:6px;"><strong>${r.user_name}</strong> ${renderStars(r.rating)}<br/><span class="muted">${r.comment || ""}</span></div>`).join("")
+        : "لا تقييمات بعد.";
+      $("#ownerChat").innerHTML = "<span class='muted'>جاري التحميل...</span>";
+      try {
+        if (appState.token) {
+          const { messages } = await api("/api/messages/" + id);
+          $("#ownerChat").innerHTML = (messages || []).map((m) => `<div class="m ${m.from_user_id ? "me" : ""}"><strong>${m.from_name}:</strong> ${m.body}</div>`).join("") || "<span class='muted'>لا رسائل بعد.</span>";
+        } else $("#ownerChat").innerHTML = "<span class='muted'>سجّل الدخول لمراسلة المالك.</span>";
+      } catch { $("#ownerChat").innerHTML = "<span class='muted'>تعذر تحميل الرسائل.</span>"; }
+      $("#reviewFormWrap").style.display = appState.token ? "block" : "none";
+      await refreshFavoritesState();
+      const fid = Number(id);
+      $("#btnFav").textContent = appState.favorites.includes(fid) ? "♥ محفوظ" : "♡ مفضلة";
+      showScreen("details");
+      const navD = document.querySelector('.nav-link[data-go="details"]');
+      if (navD) navD.style.display = "inline-block";
+    }
+
+    async function refreshFavoritesState() {
+      if (!appState.token) { appState.favorites = []; return; }
+      const { favorites } = await api("/api/favorites");
+      appState.favorites = (favorites || []).map((x) => x.id);
+    }
+
+    $("#btnLogout").addEventListener("click", () => { setToken(""); showScreen("home"); });
+
+    function initNav() {
+      $("#navLinks").innerHTML = NAV.filter((x) => !x.hide).map((x) =>
+        `<button type="button" class="nav-link" data-go="${x.id}">${x.label}</button>`
+      ).join("") + `<button type="button" class="nav-link" data-go="details" data-hidden="1" style="display:none">التفاصيل</button><button type="button" class="nav-link" data-go="booking" data-hidden="1" style="display:none">الحجز</button>`;
+      $("#sidebar").innerHTML = SIDEBAR.map((x) =>
+        `<button type="button" class="icon-btn" data-go="${x.id}" title="${x.t}">${x.icon}</button>`
+      ).join("");
+      document.body.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-go]");
+        if (!t) return;
+        const id = t.dataset.go;
+        if (id === "details" && !appState.currentPropertyId) return;
+        if (id === "booking" && !appState.currentPropertyId) return;
+        showScreen(id);
+        if (id === "profile") loadProfile();
+        if (id === "search") runSearch({ sort: "rating" }).catch(() => {});
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      const card = e.target.closest(".prop-card");
+      if (card) openDetails(card.dataset.id);
+    });
+
+    $("#btnHomeSearch").addEventListener("click", async () => {
+      const q = $("#hq").value.trim();
+      const max = $("#hmax").value;
+      showScreen("search");
+      await runSearch({ q, maxPrice: max || undefined, sort: "rating" });
+    });
+
+    let suggestT;
+    $("#hq").addEventListener("input", () => {
+      clearTimeout(suggestT);
+      const v = $("#hq").value.trim();
+      suggestT = setTimeout(async () => {
+        if (v.length < 2) { $("#suggestBox").textContent = ""; return; }
+        try {
+          const { suggestions } = await api("/api/properties/suggest?q=" + encodeURIComponent(v));
+          $("#suggestBox").textContent = suggestions && suggestions.length ? "اقتراحات: " + suggestions.slice(0, 5).join(" · ") : "";
+        } catch { $("#suggestBox").textContent = ""; }
+      }, 300);
+    });
+
+    $("#btnFilterApply").addEventListener("click", () => runSearch({
+      city: $("#fqCity").value.trim() || undefined,
+      minPrice: $("#fqMin").value || undefined,
+      maxPrice: $("#fqMax").value || undefined,
+      rooms: $("#fqRooms").value || undefined,
+      minRating: $("#fqRate").value || undefined,
+      sort: $("#fqSort").value
+    }));
+
+    $("#btnFav").addEventListener("click", async () => {
+      if (!appState.token) { setMsg("loginMsg", "سجّل الدخول للمفضلة", "warn"); showScreen("login"); return; }
+      const { favorited } = await api("/api/favorites/" + appState.currentPropertyId, { method: "POST" });
+      $("#btnFav").textContent = favorited ? "♥ محفوظ" : "♡ مفضلة";
+    });
+
+    $("#btnSendOwner").addEventListener("click", async () => {
+      const body = $("#ownerMsgInput").value.trim();
+      if (!body || !appState.currentPropertyId) return;
+      await api("/api/messages", { method: "POST", body: JSON.stringify({ property_id: appState.currentPropertyId, body }) });
+      $("#ownerMsgInput").value = "";
+      openDetails(appState.currentPropertyId);
+    });
+
+    $("#btnSubmitReview").addEventListener("click", async () => {
+      if (!appState.token) { showScreen("login"); return; }
+      await api("/api/properties/" + appState.currentPropertyId + "/reviews", {
+        method: "POST",
+        body: JSON.stringify({ rating: Number($("#revRating").value), comment: $("#revText").value })
+      });
+      $("#revText").value = "";
+      openDetails(appState.currentPropertyId);
+    });
+
+    $("#btnBookScreen").addEventListener("click", () => {
+      if (!appState.currentPropertyId) return;
+      api("/api/properties/" + appState.currentPropertyId).then(({ property }) => {
+        $("#bkPropTitle").textContent = property.title;
+        showScreen("booking");
+        const navB = document.querySelector('.nav-link[data-go="booking"]');
+        if (navB) navB.style.display = "inline-block";
+      });
+    });
+
+    function calcBk() {
+      const s = $("#bkStart").value;
+      const e = $("#bkEnd").value;
+      if (!s || !e || !appState.currentPropertyId) return;
+      api("/api/properties/" + appState.currentPropertyId).then(({ property }) => {
+        const d0 = new Date(s), d1 = new Date(e);
+        const nights = Math.max(1, Math.ceil((d1 - d0) / 86400000));
+        const total = nights * property.price_per_night;
+        $("#bkCalc").textContent = nights + " ليلة · الإجمالي ≈ " + total + " ج";
+      });
+    }
+    $("#bkStart").addEventListener("change", calcBk);
+    $("#bkEnd").addEventListener("change", calcBk);
+
+    $("#bkConfirm").addEventListener("click", async () => {
+      try {
+        const r = await api("/api/bookings", {
+          method: "POST",
+          body: JSON.stringify({
+            property_id: appState.currentPropertyId,
+            start_date: $("#bkStart").value,
+            end_date: $("#bkEnd").value
+          })
+        });
+        setMsg("bkMsg", "تم تأكيد الحجز — رقم مرجعي: " + r.id, "good");
+      } catch (e) { setMsg("bkMsg", e.message, "bad"); }
+    });
+
+    $("#loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const data = await api("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email: $("#loginEmail").value, password: $("#loginPassword").value })
+        });
+        setToken(data.token);
+        setMsg("loginMsg", "تم الدخول", "good");
+        showScreen("profile");
+        loadProfile();
+      } catch (err) { setMsg("loginMsg", err.message, "bad"); }
+    });
+
+    $("#registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const data = await api("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: $("#name").value,
+            phone: $("#phone").value,
+            email: $("#email").value,
+            password: $("#password").value,
+            role: $("#role").value
+          })
+        });
+        setToken(data.token);
+        setMsg("registerMsg", "تم إنشاء الحساب", "good");
+      } catch (err) { setMsg("registerMsg", err.message, "bad"); }
+    });
+
+    $("#addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!appState.token) { setMsg("addMsg", "يجب تسجيل الدخول", "warn"); return; }
+      try {
+        await api("/api/properties", {
+          method: "POST",
+          body: JSON.stringify({
+            title: $("#addTitle").value,
+            description: $("#addDesc").value,
+            city: $("#addCity").value,
+            address: $("#addAddr").value,
+            price_per_night: Number($("#addPrice").value),
+            rooms: Number($("#addRooms").value),
+            image_url: $("#addImg").value,
+            lat: $("#addLat").value ? Number($("#addLat").value) : undefined,
+            lng: $("#addLng").value ? Number($("#addLng").value) : undefined
+          })
+        });
+        setMsg("addMsg", "تم نشر العقار", "good");
+      } catch (err) { setMsg("addMsg", err.message, "bad"); }
+    });
+
+    $("#paymentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!appState.token) { setMsg("paymentMsg", "سجّل الدخول أولاً", "warn"); return; }
+      try {
+        await api("/api/payments", {
+          method: "POST",
+          body: JSON.stringify({
+            cardName: $("#cardName").value,
+            cardNumber: $("#cardNumber").value,
+            expiry: $("#expiry").value,
+            plan: $("#plan").value
+          })
+        });
+        setMsg("paymentMsg", "تم الحفظ", "good");
+      } catch (err) { setMsg("paymentMsg", err.message, "bad"); }
+    });
+
+    function evaluateHousing(d) {
+      const sc = { a: 0, b: 0, c: 0 };
+      if (d.purpose === "study") { sc.a += 3; sc.b += 2; }
+      else if (d.purpose === "work") { sc.b += 4; sc.c += 1; }
+      else { sc.c += 3; sc.a += 1; sc.b += 1; }
+      if (d.budget < 3000) sc.a += 2; else if (d.budget > 6000) sc.b += 2; else sc.c += 1;
+      if (d.privacy === "private") sc.b += 2; else if (d.privacy === "shared") sc.a += 2;
+      if (d.lifestyle === "social") sc.c += 2; else sc.b += 1;
+      const top = Object.entries(sc).sort((x, y) => y[1] - x[1])[0][0];
+      const t = { a: "سكن مشترك طلابي", b: "استوديو / خاص", c: "كوليفنج اجتماعي" };
+      return t[top];
+    }
+
+    $("#smartForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        purpose: $("#purpose").value,
+        budget: Number($("#budget").value),
+        distance: Number($("#distance").value),
+        privacy: $("#privacy").value,
+        lifestyle: $("#lifestyle").value
+      };
+      const title = evaluateHousing(payload);
+      $("#quizResult").classList.add("show");
+      $("#quizResult").innerHTML = "<strong>النتيجة:</strong> " + title;
+      if (appState.token) {
+        await api("/api/quiz-results", {
+          method: "POST",
+          body: JSON.stringify({
+            ...payload,
+            recommendation: title,
+            scoreSummary: "{}"
+          })
+        });
+        loadProfile();
+      }
+    });
+
+    $("#supportForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await api("/api/support", {
+        method: "POST",
+        body: JSON.stringify({ subject: $("#subject").value, message: $("#message").value, token: appState.token })
+      });
+      setMsg("supportMsg", "تم الإرسال", "good");
+    });
+
+    async function loadProfile() {
+      if (!appState.token) {
+        $("#profileName").textContent = "-";
+        $("#bookingsList").textContent = "سجّل الدخول.";
+        $("#favoritesGrid").innerHTML = "";
+        return;
+      }
+      const dash = await api("/api/dashboard");
+      $("#profileName").textContent = dash.user?.name || "-";
+      $("#profilePlan").textContent = (dash.user?.plan || "basic").toUpperCase();
+      const ul = $("#historyList");
+      ul.innerHTML = (dash.history || []).length ? dash.history.map((h) => `<li>${h.recommendation} — ${h.budget} ج</li>`).join("") : "<li>لا شيء بعد.</li>";
+      $("#historyListDash").innerHTML = ul.innerHTML;
+      const bk = await api("/api/bookings");
+      $("#bookingsList").innerHTML = (bk.bookings || []).map((b) => `<div>${b.title} | ${b.start_date} → ${b.end_date} | ${b.total_price} ج</div>`).join("") || "لا حجوزات.";
+      await refreshFavoritesState();
+      const { favorites } = await api("/api/favorites");
+      $("#favoritesGrid").innerHTML = (favorites || []).map(cardHtml).join("") || "<p class='muted'>لا مفضلات.</p>";
+    }
+
+    $("#botSend").addEventListener("click", () => {
+      const t = $("#botIn").value.trim();
+      if (!t) return;
+      $("#botLog").innerHTML += `<div class="m me">${t}</div>`;
+      $("#botLog").innerHTML += `<div class="m">جرب البحث عن «القاهرة» أو حدد ميزانية في حقل البحث.</div>`;
+      $("#botIn").value = "";
+    });
+
+    initNav();
+    updateAuthUi();
+    loadSuggested().catch(() => { $("#homeSuggested").innerHTML = "<p class='muted'>شغّل السيرفر (npm start).</p>"; });
+    showScreen("home");
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "اسمرات نست | سكن ذكي"
+version = "1.0.0"
+id = "artifacts/asmarat-nest"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22513
+
+[services.development]
+run = "pnpm --filter @workspace/asmarat-nest run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/asmarat-nest", "run", "build" ]
+publicDir = "artifacts/asmarat-nest/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22513"
+BASE_PATH = "/"

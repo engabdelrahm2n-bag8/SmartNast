@@ -3,20 +3,40 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Asmarat Nest Smart Housing API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: properties
+    description: Property listings
+  - name: bookings
+    description: Booking management
+  - name: favorites
+    description: User favorites
+  - name: reviews
+    description: Property reviews
+  - name: messages
+    description: Owner messages
+  - name: quiz
+    description: Housing quiz
+  - name: dashboard
+    description: User dashboard
+  - name: payments
+    description: Payment plans
+  - name: support
+    description: Support tickets
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +44,689 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "200":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List properties
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: rooms
+          in: query
+          schema:
+            type: integer
+        - name: minRating
+          in: query
+          schema:
+            type: number
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [rating, price_asc, price_desc]
+      responses:
+        "200":
+          description: List of properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertiesListResponse"
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Create a property
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePropertyBody"
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+  /properties/suggest:
+    get:
+      operationId: suggestProperties
+      tags: [properties]
+      summary: Property search suggestions
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Suggestions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggestResponse"
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get property details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyDetailResponse"
+
+  /properties/{id}/reviews:
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Submit a review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewBody"
+      responses:
+        "200":
+          description: Review submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List user bookings
+      responses:
+        "200":
+          description: Bookings list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingsListResponse"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingBody"
+      responses:
+        "200":
+          description: Booking confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /favorites:
+    get:
+      operationId: listFavorites
+      tags: [favorites]
+      summary: List user favorites
+      responses:
+        "200":
+          description: Favorites list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FavoritesListResponse"
+
+  /favorites/{propertyId}:
+    post:
+      operationId: toggleFavorite
+      tags: [favorites]
+      summary: Toggle favorite
+      parameters:
+        - name: propertyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Toggle result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToggleFavoriteResponse"
+
+  /messages/{propertyId}:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: Get messages for property
+      parameters:
+        - name: propertyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessagesListResponse"
+
+  /messages:
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "200":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /quiz-results:
+    post:
+      operationId: saveQuizResult
+      tags: [quiz]
+      summary: Save quiz result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizResultBody"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizResult"
+
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Get user dashboard data
+      responses:
+        "200":
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardResponse"
+
+  /payments:
+    post:
+      operationId: savePayment
+      tags: [payments]
+      summary: Save payment plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentBody"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentResponse"
+
+  /support:
+    post:
+      operationId: sendSupportTicket
+      tags: [support]
+      summary: Send support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportBody"
+      responses:
+        "200":
+          description: Ticket sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportResponse"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    RegisterBody:
+      type: object
+      required: [name, email, password, role]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [student, tenant, owner]
+
+    LoginBody:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        plan:
+          type: string
+
+    Property:
+      type: object
+      required: [id, title, city, price_per_night, rooms, rating_avg]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        city:
+          type: string
+        address:
+          type: string
+        price_per_night:
+          type: number
+        rooms:
+          type: integer
+        image_url:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        rating_avg:
+          type: number
+        owner_id:
+          type: integer
+
+    CreatePropertyBody:
+      type: object
+      required: [title, city, price_per_night, rooms]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        city:
+          type: string
+        address:
+          type: string
+        price_per_night:
+          type: number
+        rooms:
+          type: integer
+        image_url:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+
+    PropertiesListResponse:
+      type: object
+      required: [properties]
+      properties:
+        properties:
+          type: array
+          items:
+            $ref: "#/components/schemas/Property"
+
+    SuggestResponse:
+      type: object
+      required: [suggestions]
+      properties:
+        suggestions:
+          type: array
+          items:
+            type: string
+
+    Review:
+      type: object
+      required: [id, rating, user_name]
+      properties:
+        id:
+          type: integer
+        rating:
+          type: number
+        comment:
+          type: string
+        user_name:
+          type: string
+        user_id:
+          type: integer
+        property_id:
+          type: integer
+
+    PropertyDetailResponse:
+      type: object
+      required: [property, reviews]
+      properties:
+        property:
+          $ref: "#/components/schemas/Property"
+        owner:
+          $ref: "#/components/schemas/User"
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+
+    CreateReviewBody:
+      type: object
+      required: [rating]
+      properties:
+        rating:
+          type: number
+        comment:
+          type: string
+
+    Booking:
+      type: object
+      required: [id, property_id, start_date, end_date, total_price]
+      properties:
+        id:
+          type: integer
+        property_id:
+          type: integer
+        title:
+          type: string
+        start_date:
+          type: string
+        end_date:
+          type: string
+        total_price:
+          type: number
+        status:
+          type: string
+
+    CreateBookingBody:
+      type: object
+      required: [property_id, start_date, end_date]
+      properties:
+        property_id:
+          type: integer
+        start_date:
+          type: string
+        end_date:
+          type: string
+
+    BookingsListResponse:
+      type: object
+      required: [bookings]
+      properties:
+        bookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+
+    FavoritesListResponse:
+      type: object
+      required: [favorites]
+      properties:
+        favorites:
+          type: array
+          items:
+            $ref: "#/components/schemas/Property"
+
+    ToggleFavoriteResponse:
+      type: object
+      required: [favorited]
+      properties:
+        favorited:
+          type: boolean
+
+    Message:
+      type: object
+      required: [id, body]
+      properties:
+        id:
+          type: integer
+        body:
+          type: string
+        from_user_id:
+          type: integer
+        from_name:
+          type: string
+        property_id:
+          type: integer
+
+    MessagesListResponse:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+
+    SendMessageBody:
+      type: object
+      required: [property_id, body]
+      properties:
+        property_id:
+          type: integer
+        body:
+          type: string
+
+    QuizResult:
+      type: object
+      required: [id, recommendation]
+      properties:
+        id:
+          type: integer
+        recommendation:
+          type: string
+        budget:
+          type: number
+        purpose:
+          type: string
+        privacy:
+          type: string
+        lifestyle:
+          type: string
+        distance:
+          type: number
+        score_summary:
+          type: string
+
+    QuizResultBody:
+      type: object
+      required: [recommendation]
+      properties:
+        purpose:
+          type: string
+        budget:
+          type: number
+        distance:
+          type: number
+        privacy:
+          type: string
+        lifestyle:
+          type: string
+        recommendation:
+          type: string
+        scoreSummary:
+          type: string
+
+    DashboardResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizResult"
+        stats:
+          type: object
+          properties:
+            totalBookings:
+              type: integer
+            totalFavorites:
+              type: integer
+            totalProperties:
+              type: integer
+
+    PaymentBody:
+      type: object
+      required: [plan]
+      properties:
+        cardName:
+          type: string
+        cardNumber:
+          type: string
+        expiry:
+          type: string
+        plan:
+          type: string
+          enum: [basic, pro, plus]
+
+    PaymentResponse:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+        plan:
+          type: string
+
+    SupportBody:
+      type: object
+      required: [subject, message]
+      properties:
+        subject:
+          type: string
+        message:
+          type: string
+        token:
+          type: string
+
+    SupportResponse:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
